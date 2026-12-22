@@ -1,4 +1,5 @@
 const SKU_PATTERN = /^[A-Z0-9-]{3,40}$/;
+const REQUEST_TIMEOUT_MS = 20000;
 
 function parseHeaderMap(row) {
   const cells = [...row.children].map((c) => c.textContent.trim().toLowerCase());
@@ -26,7 +27,7 @@ function appendMetaRow(parent, label, value) {
   parent.append(p);
 }
 
-async function getOptionalAuthHeaders() {
+async function getAuthHeaders() {
   const headers = { Accept: 'application/json' };
   const getter = window.__PORTAL_AUTH__?.getIdToken;
   if (typeof getter === 'function') {
@@ -34,7 +35,7 @@ async function getOptionalAuthHeaders() {
       const token = await getter();
       if (token) headers.Authorization = `Bearer ${token}`;
     } catch {
-      // Public/unauthenticated preview — proceed without Authorization header
+      return null;
     }
   }
   return headers;
@@ -112,19 +113,36 @@ export default async function decorate(block) {
 
   if (!cards.length) return;
 
+  let activeRun = 0;
+
   const hydrate = async () => {
-    const headers = await getOptionalAuthHeaders();
+    const runId = ++activeRun;
+    const headers = await getAuthHeaders();
+    if (runId !== activeRun) return;
+
+    if (!headers || !headers.Authorization) {
+      cards.forEach(({ badge }) => {
+        badge.textContent = 'Sign in for live stock';
+      });
+      return;
+    }
+
     await Promise.allSettled(
       cards.map(async ({ sku, badge }) => {
         const controller = new AbortController();
-        const timer = window.setTimeout(() => controller.abort(), 6000);
+        const timer = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
         try {
           const res = await fetch(`${apiBase}/parts/${encodeURIComponent(sku)}/availability`, {
             headers,
             signal: controller.signal,
           });
+          if (runId !== activeRun) return;
           if (res.status === 401) {
             badge.textContent = 'Sign in for live stock';
+            return;
+          }
+          if (res.status === 404) {
+            badge.textContent = 'Not in catalog yet';
             return;
           }
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
@@ -135,8 +153,11 @@ export default async function decorate(block) {
           } else {
             badge.textContent = 'Live stock unavailable';
           }
-        } catch {
-          badge.textContent = 'Live stock pending';
+        } catch (err) {
+          if (runId !== activeRun) return;
+          badge.textContent = err?.name === 'AbortError'
+            ? 'Stock check timed out'
+            : 'Live stock pending';
         } finally {
           window.clearTimeout(timer);
         }

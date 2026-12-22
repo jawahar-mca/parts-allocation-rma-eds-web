@@ -7,7 +7,14 @@ function c({ apiBase: e }) {
 		let e = async () => m(await r());
 		return e(), window.addEventListener("auth:changed", e), () => window.removeEventListener("auth:changed", e);
 	}, []);
-	let x = p.includes("APPROVER");
+	let x = p.includes("APPROVER"), S = {
+		display: "grid",
+		gap: "0.25rem"
+	}, C = {
+		fontSize: "0.82rem",
+		fontWeight: 600,
+		color: "#334155"
+	};
 	return /* @__PURE__ */ s.jsxs("form", {
 		onSubmit: async function(r) {
 			if (r.preventDefault(), b(!1), !/^\d+$/.test(t.trim()) || !/^\d+$/.test(o.trim())) b(!0), v("RMA ID and If-Match version must be positive integers.");
@@ -66,8 +73,8 @@ function c({ apiBase: e }) {
 		className: "rma-workflow-island",
 		style: {
 			display: "grid",
-			gap: "0.75rem",
-			maxWidth: 420
+			gap: "0.85rem",
+			maxWidth: 460
 		},
 		children: [
 			!x && /* @__PURE__ */ s.jsxs("p", {
@@ -78,50 +85,78 @@ function c({ apiBase: e }) {
 					" role claim not detected on current token (backend enforces RBAC)."
 				]
 			}),
-			/* @__PURE__ */ s.jsx("input", {
-				required: !0,
-				inputMode: "numeric",
-				value: t,
-				onChange: (e) => i(e.target.value),
-				placeholder: "RMA ID (e.g. 1)",
-				"aria-label": "RMA ID"
+			/* @__PURE__ */ s.jsxs("div", {
+				style: S,
+				children: [/* @__PURE__ */ s.jsx("label", {
+					htmlFor: "rma-id",
+					style: C,
+					children: "RMA ID"
+				}), /* @__PURE__ */ s.jsx("input", {
+					id: "rma-id",
+					required: !0,
+					inputMode: "numeric",
+					value: t,
+					onChange: (e) => i(e.target.value),
+					placeholder: "e.g. 1"
+				})]
 			}),
-			/* @__PURE__ */ s.jsx("input", {
-				required: !0,
-				inputMode: "numeric",
-				value: o,
-				onChange: (e) => c(e.target.value),
-				placeholder: "If-Match version (e.g. 0)",
-				"aria-label": "If-Match version"
+			/* @__PURE__ */ s.jsxs("div", {
+				style: S,
+				children: [/* @__PURE__ */ s.jsx("label", {
+					htmlFor: "rma-version",
+					style: C,
+					children: "If-Match Version"
+				}), /* @__PURE__ */ s.jsx("input", {
+					id: "rma-version",
+					required: !0,
+					inputMode: "numeric",
+					value: o,
+					onChange: (e) => c(e.target.value),
+					placeholder: "e.g. 0"
+				})]
 			}),
-			/* @__PURE__ */ s.jsxs("select", {
-				value: l,
-				onChange: (e) => u(e.target.value),
-				"aria-label": "Target status",
-				children: [
-					/* @__PURE__ */ s.jsx("option", {
-						value: "APPROVED",
-						children: "APPROVED"
-					}),
-					/* @__PURE__ */ s.jsx("option", {
-						value: "RECEIVED",
-						children: "RECEIVED"
-					}),
-					/* @__PURE__ */ s.jsx("option", {
-						value: "CREDITED",
-						children: "CREDITED"
-					}),
-					/* @__PURE__ */ s.jsx("option", {
-						value: "REJECTED",
-						children: "REJECTED"
-					})
-				]
+			/* @__PURE__ */ s.jsxs("div", {
+				style: S,
+				children: [/* @__PURE__ */ s.jsx("label", {
+					htmlFor: "rma-status",
+					style: C,
+					children: "Target Status"
+				}), /* @__PURE__ */ s.jsxs("select", {
+					id: "rma-status",
+					value: l,
+					onChange: (e) => u(e.target.value),
+					children: [
+						/* @__PURE__ */ s.jsx("option", {
+							value: "APPROVED",
+							children: "APPROVED"
+						}),
+						/* @__PURE__ */ s.jsx("option", {
+							value: "RECEIVED",
+							children: "RECEIVED"
+						}),
+						/* @__PURE__ */ s.jsx("option", {
+							value: "CREDITED",
+							children: "CREDITED"
+						}),
+						/* @__PURE__ */ s.jsx("option", {
+							value: "REJECTED",
+							children: "REJECTED"
+						})
+					]
+				})]
 			}),
-			/* @__PURE__ */ s.jsx("input", {
-				value: d,
-				onChange: (e) => f(e.target.value),
-				placeholder: "Resolution note (optional)",
-				"aria-label": "Resolution note"
+			/* @__PURE__ */ s.jsxs("div", {
+				style: S,
+				children: [/* @__PURE__ */ s.jsx("label", {
+					htmlFor: "rma-note",
+					style: C,
+					children: "Resolution Note (optional)"
+				}), /* @__PURE__ */ s.jsx("input", {
+					id: "rma-note",
+					value: d,
+					onChange: (e) => f(e.target.value),
+					placeholder: "Reason or inspection summary"
+				})]
 			}),
 			/* @__PURE__ */ s.jsx("button", {
 				type: "submit",
