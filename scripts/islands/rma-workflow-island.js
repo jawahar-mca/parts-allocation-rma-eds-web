@@ -54,7 +54,7 @@ function d({ apiBase: e }) {
 			if (!a.ok) throw Error(`RMAs HTTP ${a.status}`);
 			if (!o.ok) throw Error(`Orders HTTP ${o.status}`);
 			let s = await a.json(), c = await o.json();
-			i(Array.isArray(s) ? s : []), d(Array.isArray(c) ? c : []), c.length > 0 && !m && h(String(c[0].requisitionItemId));
+			i(Array.isArray(s) ? s : []), d(Array.isArray(c) ? c : []);
 		} catch (e) {
 			k(!0), D(`Unable to load RMA queue (${e.message}).`);
 		} finally {
@@ -135,7 +135,7 @@ function d({ apiBase: e }) {
 							if (n.status === 403) throw Error("403 Forbidden: BUYER, APPROVER, or ADMIN role required.");
 							if (!n.ok) throw Error(`HTTP ${n.status}`);
 							let r = await n.json();
-							y(""), k(!1), D(`Created ${r.rmaNumber} for ${r.sku} (status: ${r.status}).`), await j(f);
+							h(""), y(""), k(!1), D(`Created ${r.rmaNumber} for ${r.sku} (status: ${r.status}).`), await j(f);
 						} catch (e) {
 							k(!0), D(`Create failed (${e.message}).`);
 						} finally {
@@ -155,9 +155,12 @@ function d({ apiBase: e }) {
 							value: m,
 							onChange: (e) => h(e.target.value),
 							disabled: o.length === 0 || w === "create",
-							children: [o.length === 0 && /* @__PURE__ */ s.jsx("option", {
+							children: [o.length === 0 ? /* @__PURE__ */ s.jsx("option", {
 								value: "",
 								children: "No submitted orders yet"
+							}) : /* @__PURE__ */ s.jsx("option", {
+								value: "",
+								children: "Select a requisition item…"
 							}), o.map((e) => /* @__PURE__ */ s.jsxs("option", {
 								value: e.requisitionItemId,
 								children: [
@@ -205,7 +208,7 @@ function d({ apiBase: e }) {
 					/* @__PURE__ */ s.jsx("button", {
 						type: "submit",
 						className: "rma-submit-btn",
-						disabled: w === "create" || o.length === 0,
+						disabled: w === "create" || !m,
 						children: w === "create" ? "Creating…" : "Create RMA"
 					})
 				]
