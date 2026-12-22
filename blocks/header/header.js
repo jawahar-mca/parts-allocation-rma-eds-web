@@ -46,13 +46,20 @@ export default async function decorate(block) {
       const parser = new DOMParser();
       const doc = parser.parseFromString(html, 'text/html');
       normalizeInternalLinks(doc);
-      doc.querySelectorAll('a').forEach((link) => {
-        const href = link.getAttribute('href') || '';
+
+      const listLinks = doc.querySelectorAll('ul a');
+      const links = listLinks.length ? listLinks : doc.querySelectorAll('a');
+
+      links.forEach((link) => {
+        const label = link.textContent.trim();
+        let href = link.getAttribute('href') || '';
+        if (!href && label.toLowerCase() === 'home') href = '/';
         if (!isSafeHref(href)) return;
+
         const li = document.createElement('li');
         const a = document.createElement('a');
         a.href = href;
-        a.textContent = link.textContent.trim();
+        a.textContent = label;
         const resolved = new URL(href, window.location.origin);
         if (resolved.origin !== window.location.origin) {
           a.rel = 'noopener noreferrer';
@@ -79,6 +86,20 @@ export default async function decorate(block) {
       li.append(a);
       ul.append(li);
     });
+  } else {
+    // Ensure a Home ("/") link is always present even if the Drive nav Doc omits its href
+    const hasHome = [...ul.querySelectorAll('a')].some((a) => {
+      const path = new URL(a.href, window.location.origin).pathname.replace(/\/+$/, '') || '/';
+      return path === '/' || a.textContent.trim().toLowerCase() === 'home';
+    });
+    if (!hasHome) {
+      const li = document.createElement('li');
+      const a = document.createElement('a');
+      a.href = '/';
+      a.textContent = 'Home';
+      li.append(a);
+      ul.prepend(li);
+    }
   }
 
   const currentPath = window.location.pathname.replace(/\/+$/, '') || '/';
