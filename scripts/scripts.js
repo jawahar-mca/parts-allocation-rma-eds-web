@@ -220,6 +220,28 @@ async function loadPage() {
 
   let authResolved = false;
 
+  // Intercept any broken/about:blank#blocked link BEFORE Chrome navigates
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('a');
+    if (!a) return;
+    const raw = (a.getAttribute('href') || '').trim().toLowerCase();
+    const resolved = (a.href || '').toLowerCase();
+
+    if (!raw || raw === '#' || raw.includes('about:blank') || resolved.startsWith('about:blank')) {
+      const label = (a.textContent || '').trim().toLowerCase();
+      if (label.includes('home')) {
+        e.preventDefault();
+        window.location.assign('/');
+      } else if (label.includes('offer')) {
+        e.preventDefault();
+        window.location.assign('/offers');
+      } else if (label.includes('rma')) {
+        e.preventDefault();
+        window.location.assign('/rma');
+      }
+    }
+  }, true);
+
   window.addEventListener('auth:changed', async (e) => {
     authResolved = true;
     const user = e.detail?.user || null;
