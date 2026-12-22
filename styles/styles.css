@@ -546,3 +546,75 @@ main > .section button:hover:not(:disabled) {
 .default-content-wrapper a:hover {
   text-decoration: underline;
 }
+
+/* Auth Gate: hide protected content until Firebase sign-in succeeds */
+body.auth-gated:not(.is-authenticated) main,
+body.auth-gated:not(.is-authenticated) footer {
+  display: none;
+}
+
+.auth-gate {
+  max-width: 540px;
+  margin: 4rem auto;
+  padding: 0 1.5rem;
+}
+
+.auth-gate-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 4px solid var(--primary);
+  border-radius: var(--radius);
+  padding: 2.25rem 2rem;
+  box-shadow: var(--shadow);
+  text-align: center;
+  display: grid;
+  gap: 0.9rem;
+  justify-items: center;
+}
+
+.auth-gate-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+  background: var(--accent-soft);
+  padding: 0.28rem 0.7rem;
+  border-radius: 999px;
+}
+
+.auth-gate-title {
+  margin: 0;
+  font-size: 1.45rem;
+  line-height: 1.25;
+  color: var(--text);
+}
+
+.auth-gate-message {
+  margin: 0;
+  font-size: 0.95rem;
+  color: var(--text-muted);
+}
+
+.auth-gate-btn {
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.6rem 1.25rem;
+  border-radius: var(--radius-sm);
+  border: 0;
+  background: var(--primary);
+  color: #fff;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.auth-gate-btn:hover {
+  background: var(--primary-hover);
+}
+
+.auth-gate-note {
+  margin: 0.25rem 0 0;
+  font-size: 0.8rem;
+  color: var(--text-subtle);
+}
