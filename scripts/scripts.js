@@ -82,7 +82,111 @@ function setAuthUI(state, gate) {
   }
 }
 
+const KNOWN_BLOCKS = new Set([
+  'promo-offers',
+  'parts-catalog',
+  'allocation-cart',
+  'rma-workflow',
+  'auth-bar',
+  'header',
+  'footer',
+]);
+
+const STAGE_CLASSES = {
+  REQUESTED: 'pill-stage-requested',
+  APPROVED: 'pill-stage-approved',
+  RECEIVED: 'pill-stage-received',
+  CREDITED: 'pill-stage-credited',
+  REJECTED: 'pill-stage-rejected',
+};
+
+function createStyledCellContent(text, colIndex) {
+  const clean = text.trim();
+  const upper = clean.toUpperCase();
+
+  if (STAGE_CLASSES[upper]) {
+    const span = document.createElement('span');
+    span.className = `pill pill-stage ${STAGE_CLASSES[upper]}`;
+    span.textContent = upper;
+    return span;
+  }
+
+  if (colIndex === 0 && /^[A-Z][A-Z0-9_]{2,}$/.test(clean)) {
+    const code = document.createElement('code');
+    code.className = 'pill pill-code';
+    code.textContent = clean;
+    return code;
+  }
+
+  if (clean === 'Yes' || clean === 'No') {
+    const span = document.createElement('span');
+    span.className = `pill ${clean === 'Yes' ? 'pill-yes' : 'pill-no'}`;
+    span.textContent = clean;
+    return span;
+  }
+
+  if (clean === 'Buyer' || clean === 'Approver' || clean === 'Admin') {
+    const span = document.createElement('span');
+    span.className = 'pill pill-role';
+    span.textContent = clean;
+    return span;
+  }
+
+  return document.createTextNode(clean);
+}
+
+/**
+ * AEM EDS turns Google Docs content tables (like RMA Status Stages and
+ * Return Reason Codes) into unstyled block divs using the first header cell
+ * as a class name. Convert unknown multi-column block divs into styled
+ * semantic HTML tables before decorateBlocks() runs (also avoids 404 imports).
+ */
+function enhanceContentTables(main) {
+  main.querySelectorAll('div.section > div[class]').forEach((blockEl) => {
+    const firstClass = blockEl.classList[0];
+    if (!firstClass || KNOWN_BLOCKS.has(firstClass)) return;
+
+    const rows = [...blockEl.children].filter((r) => r.tagName === 'DIV');
+    if (rows.length < 2) return;
+    const firstRowCols = [...rows[0].children].filter((c) => c.tagName === 'DIV');
+    if (firstRowCols.length < 2) return;
+
+    const wrapper = document.createElement('div');
+    wrapper.className = 'data-table-wrapper';
+
+    const table = document.createElement('table');
+    table.className = 'data-table';
+
+    const thead = document.createElement('thead');
+    const headTr = document.createElement('tr');
+    firstRowCols.forEach((cell) => {
+      const th = document.createElement('th');
+      th.textContent = cell.textContent.trim();
+      headTr.append(th);
+    });
+    thead.append(headTr);
+    table.append(thead);
+
+    const tbody = document.createElement('tbody');
+    rows.slice(1).forEach((row) => {
+      const tr = document.createElement('tr');
+      const cols = [...row.children].filter((c) => c.tagName === 'DIV');
+      cols.forEach((cell, colIndex) => {
+        const td = document.createElement('td');
+        td.append(createStyledCellContent(cell.textContent, colIndex));
+        tr.append(td);
+      });
+      tbody.append(tr);
+    });
+    table.append(tbody);
+
+    wrapper.append(table);
+    blockEl.replaceWith(wrapper);
+  });
+}
+
 function decorateMain(main) {
+  enhanceContentTables(main);
   decorateSections(main);
   decorateBlocks(main);
   normalizeInternalLinks(main);
