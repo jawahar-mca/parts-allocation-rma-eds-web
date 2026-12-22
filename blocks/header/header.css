@@ -1,0 +1,42 @@
+.header-wrapper {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+}
+
+.portal-nav ul {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.portal-nav a {
+  display: inline-block;
+  color: rgba(255, 255, 255, 0.88);
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+  padding: 0.4rem 0.75rem;
+  border-radius: 6px;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.portal-nav a:hover,
+.portal-nav a[aria-current="page"] {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.portal-brand {
+  text-decoration: none;
+  color: inherit;
+}
+
+.portal-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}

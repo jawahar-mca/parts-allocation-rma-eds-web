@@ -1,0 +1,186 @@
+/*
+ * Minimal AEM Edge Delivery Services runtime helpers.
+ * Compatible with standard EDS blocks, Drive-authored docs, and local previews.
+ */
+
+export function toClassName(name) {
+  return typeof name === 'string'
+    ? name
+        .toLowerCase()
+        .replace(/[^0-9a-z]/gi, '-')
+        .replace(/-+/g, '-')
+        .replace(/^-|-$/g, '')
+    : '';
+}
+
+export function getMetadata(name, doc = document) {
+  const attr = name && name.includes(':') ? 'property' : 'name';
+  const meta = doc.head.querySelector(`meta[${attr}="${name}"]`);
+  return meta ? meta.content : '';
+}
+
+export function loadCSS(href) {
+  return new Promise((resolve, reject) => {
+    if (!document.querySelector(`head > link[href="${href}"]`)) {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = href;
+      link.onload = resolve;
+      link.onerror = reject;
+      document.head.append(link);
+    } else {
+      resolve();
+    }
+  });
+}
+
+export function wrapTextNodes(block) {
+  const validWrappers = ['P', 'PRE', 'UL', 'OL', 'PICTURE', 'TABLE', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6'];
+  const wrap = (el) => {
+    const wrapper = document.createElement('p');
+    wrapper.append(...el.childNodes);
+    el.append(wrapper);
+  };
+  block.querySelectorAll(':scope > div > div').forEach((blockColumn) => {
+    if (blockColumn.hasChildNodes()) {
+      const hasWrapper = [...blockColumn.children].some((child) => validWrappers.includes(child.tagName));
+      if (!hasWrapper) wrap(blockColumn);
+    }
+  });
+}
+
+export function decorateSections(main) {
+  main.querySelectorAll(':scope > div').forEach((section) => {
+    section.classList.add('section');
+    section.dataset.sectionStatus = 'initialized';
+
+    const defaultContent = [];
+    const blocks = [];
+
+    [...section.children].forEach((child) => {
+      if (child.tagName === 'DIV' && child.className) {
+        blocks.push(child);
+      } else {
+        defaultContent.push(child);
+      }
+    });
+
+    if (defaultContent.length) {
+      const wrapper = document.createElement('div');
+      wrapper.className = 'default-content-wrapper';
+      defaultContent.forEach((el) => wrapper.append(el));
+      section.prepend(wrapper);
+    }
+  });
+}
+
+export function decorateBlock(block) {
+  const shortBlockName = block.classList[0];
+  if (!shortBlockName) return;
+
+  block.classList.add('block');
+  block.dataset.blockName = shortBlockName;
+  block.dataset.blockStatus = 'initialized';
+  wrapTextNodes(block);
+
+  const apiBase = getMetadata('api-base');
+  if (apiBase && !block.dataset.apiBase) {
+    block.dataset.apiBase = apiBase;
+  }
+
+  const wrapper = document.createElement('div');
+  wrapper.className = `${shortBlockName}-wrapper`;
+  block.parentNode.insertBefore(wrapper, block);
+  wrapper.append(block);
+
+  const section = block.closest('.section');
+  if (section) section.classList.add(`${shortBlockName}-container`);
+}
+
+export function decorateBlocks(main) {
+  main.querySelectorAll('div.section > div > div').forEach((el) => {
+    if (el.classList.length && !el.classList.contains('default-content-wrapper')) {
+      decorateBlock(el);
+    }
+  });
+}
+
+export async function loadBlock(block) {
+  const status = block.dataset.blockStatus;
+  if (status === 'loading' || status === 'loaded') return block;
+
+  block.dataset.blockStatus = 'loading';
+  const { blockName } = block.dataset;
+  try {
+    const cssLoaded = loadCSS(`/blocks/${blockName}/${blockName}.css`).catch(() => {});
+    const decorationComplete = new Promise((resolve) => {
+      (async () => {
+        try {
+          const mod = await import(`/blocks/${blockName}/${blockName}.js`);
+          if (mod.default) {
+            await mod.default(block);
+          }
+        } catch (error) {
+          console.error(`Failed to load block "${blockName}":`, error);
+        }
+        resolve();
+      })();
+    });
+    await Promise.all([cssLoaded, decorationComplete]);
+  } catch (error) {
+    console.error(`Error loading block "${blockName}":`, error);
+  }
+  block.dataset.blockStatus = 'loaded';
+  return block;
+}
+
+export async function loadSection(section) {
+  if (!section || section.dataset.sectionStatus === 'loaded') return;
+  section.dataset.sectionStatus = 'loading';
+  const blocks = [...section.querySelectorAll('.block')];
+  await Promise.all(blocks.map((block) => loadBlock(block)));
+  section.dataset.sectionStatus = 'loaded';
+  section.style.display = null;
+}
+
+export async function loadSections(main) {
+  const sections = [...main.querySelectorAll('div.section')];
+  for (const section of sections) {
+    // eslint-disable-next-line no-await-in-loop
+    await loadSection(section);
+  }
+}
+
+export function buildBlock(blockName, content) {
+  const table = Array.isArray(content) ? content : [[content]];
+  const blockEl = document.createElement('div');
+  blockEl.classList.add(blockName);
+  table.forEach((row) => {
+    const rowEl = document.createElement('div');
+    row.forEach((col) => {
+      const colEl = document.createElement('div');
+      if (col && typeof col === 'object' && 'outerHTML' in col) {
+        colEl.append(col);
+      } else if (col != null) {
+        colEl.innerHTML = String(col);
+      }
+      rowEl.append(colEl);
+    });
+    blockEl.append(rowEl);
+  });
+  return blockEl;
+}
+
+export function loadHeader(header) {
+  const headerBlock = buildBlock('header', '');
+  header.append(headerBlock);
+  decorateBlock(headerBlock);
+  return loadBlock(headerBlock);
+}
+
+export function loadFooter(footer) {
+  const footerBlock = buildBlock('footer', '');
+  footer.append(footerBlock);
+  decorateBlock(footerBlock);
+  return loadBlock(footerBlock);
+}

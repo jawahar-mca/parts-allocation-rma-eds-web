@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="api-base" content="https://parts-api-508129042390.us-east1.run.app/api/v1" />
+    <title>Parts Allocation &amp; RMA Portal</title>
+    <link rel="stylesheet" href="./styles/styles.css" />
+    <link rel="stylesheet" href="./blocks/allocation-cart/allocation-cart.css" />
+  </head>
+  <body>
+    <header class="portal-header">
+      <div class="portal-header-inner">
+        <div class="portal-brand">
+          <div class="portal-logo">PA</div>
+          <div>
+            <h1>Parts Allocation &amp; RMA Portal</h1>
+            <p class="portal-subtitle">Dealer Inventory, Availability &amp; Returns</p>
+          </div>
+        </div>
+        <div class="auth-bar-block"></div>
+      </div>
+    </header>
+
+    <main class="portal-main">
+      <section class="portal-section">
+        <div class="portal-section-header">
+          <h2>Featured Promo Offers</h2>
+          <span class="portal-section-tag">Live Stock Check</span>
+        </div>
+        <div class="promo-offers" data-api-base="https://parts-api-508129042390.us-east1.run.app/api/v1">
+          <div>
+            <div>Offer</div>
+            <div>Description</div>
+            <div>SKU</div>
+            <div>Eligibility</div>
+          </div>
+          <div>
+            <div>Q1 Brake Pad Bundle</div>
+            <div>15% off bulk orders over 20 units</div>
+            <div>PART-BRK-402</div>
+            <div>Authorized Dealership Buyers (20+ units)</div>
+          </div>
+          <div>
+            <div>EV Coolant Fleet Credit</div>
+            <div>Free freight on regional transfers</div>
+            <div>PART-EV-900</div>
+            <div>Regional Fleet &amp; Service Centers</div>
+          </div>
+          <div>
+            <div>Rotor &amp; Sensor Kit</div>
+            <div>10% rebate on dealer RMA replacements</div>
+            <div>PART-RTR-118</div>
+            <div>Approved RMA Replacement Orders</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="portal-grid-two">
+        <section class="portal-section">
+          <div class="portal-section-header">
+            <h2>Parts Catalog</h2>
+            <span class="portal-section-tag">React Island</span>
+          </div>
+          <div
+            class="parts-catalog"
+            data-api-base="https://parts-api-508129042390.us-east1.run.app/api/v1"
+          ></div>
+        </section>
+
+        <section class="portal-section">
+          <div class="portal-section-header">
+            <h2>RMA Workflow</h2>
+            <span class="portal-section-tag">APPROVER Action</span>
+          </div>
+          <div
+            class="rma-workflow"
+            data-api-base="https://parts-api-508129042390.us-east1.run.app/api/v1"
+          ></div>
+        </section>
+      </div>
+
+      <section class="portal-section">
+        <div class="portal-section-header">
+          <h2>Allocation Cart</h2>
+          <span class="portal-section-tag">Idempotent Requisition</span>
+        </div>
+        <div
+          class="allocation-cart"
+          data-api-base="https://parts-api-508129042390.us-east1.run.app/api/v1"
+        ></div>
+      </section>
+    </main>
+
+    <footer class="portal-footer">
+      <span>Local preview: <code>eds-web</code></span>
+      <span>API base: <code>https://parts-api-508129042390.us-east1.run.app/api/v1</code></span>
+    </footer>
+
+    <script type="module">
+      import decorateAuthBar from "./blocks/auth-bar/auth-bar.js";
+      import decoratePromoOffers from "./blocks/promo-offers/promo-offers.js";
+      import decoratePartsCatalog from "./blocks/parts-catalog/parts-catalog.js";
+      import decorateRmaWorkflow from "./blocks/rma-workflow/rma-workflow.js";
+      import decorateAllocationCart from "./blocks/allocation-cart/allocation-cart.js";
+
+      document
+        .querySelectorAll(".auth-bar-block")
+        .forEach((el) => decorateAuthBar(el));
+      document
+        .querySelectorAll(".promo-offers")
+        .forEach((el) => decoratePromoOffers(el));
+      document
+        .querySelectorAll(".parts-catalog")
+        .forEach((el) => decoratePartsCatalog(el));
+      document
+        .querySelectorAll(".rma-workflow")
+        .forEach((el) => decorateRmaWorkflow(el));
+      document
+        .querySelectorAll(".allocation-cart")
+        .forEach((el) => decorateAllocationCart(el));
+    </script>
+  </body>
+</html>
