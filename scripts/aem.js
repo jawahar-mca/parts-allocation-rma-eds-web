@@ -19,6 +19,33 @@ export function getMetadata(name, doc = document) {
   return meta ? meta.content : '';
 }
 
+/**
+ * Normalizes Google Docs bare-word links (e.g. "http://offers/", "http://rma/")
+ * into same-origin relative paths ("/offers", "/rma").
+ */
+export function normalizeInternalLinks(root = document) {
+  root.querySelectorAll('a[href]').forEach((a) => {
+    const raw = a.getAttribute('href') || '';
+    try {
+      const url = new URL(raw, window.location.origin);
+      const isBareHost =
+        (url.protocol === 'http:' || url.protocol === 'https:') &&
+        url.hostname !== 'localhost' &&
+        !url.hostname.includes('.') &&
+        !url.hostname.includes(':');
+      if (isBareHost) {
+        const host = url.hostname.toLowerCase();
+        const path = url.pathname === '/' ? '' : url.pathname;
+        a.setAttribute('href', host === 'home' ? `/${path.replace(/^\//, '')}` : `/${host}${path}`);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+      }
+    } catch {
+      // Ignore malformed hrefs
+    }
+  });
+}
+
 export function loadCSS(href) {
   return new Promise((resolve, reject) => {
     if (!document.querySelector(`head > link[href="${href}"]`)) {

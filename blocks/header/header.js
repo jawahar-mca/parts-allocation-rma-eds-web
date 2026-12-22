@@ -1,4 +1,5 @@
 import decorateAuthBar from '../auth-bar/auth-bar.js';
+import { normalizeInternalLinks } from '../../scripts/aem.js';
 
 function isSafeHref(raw) {
   if (!raw) return false;
@@ -44,6 +45,7 @@ export default async function decorate(block) {
       const html = await res.text();
       const parser = new DOMParser();
       const doc = parser.parseFromString(html, 'text/html');
+      normalizeInternalLinks(doc);
       doc.querySelectorAll('a').forEach((link) => {
         const href = link.getAttribute('href') || '';
         if (!isSafeHref(href)) return;

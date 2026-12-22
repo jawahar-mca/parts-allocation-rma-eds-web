@@ -4,11 +4,13 @@ import {
   loadFooter,
   loadHeader,
   loadSections,
+  normalizeInternalLinks,
 } from './aem.js';
 
 function decorateMain(main) {
   decorateSections(main);
   decorateBlocks(main);
+  normalizeInternalLinks(main);
 }
 
 async function loadPage() {
