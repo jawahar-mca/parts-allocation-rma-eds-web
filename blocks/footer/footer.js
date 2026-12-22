@@ -17,6 +17,17 @@ export default async function decorate(block) {
     console.warn('Could not load /footer.plain.html from Drive:', err);
   }
 
+  // Second pass on live footer anchors to guarantee no about:blank#blocked survives
+  normalizeInternalLinks(inner);
+  inner.querySelectorAll('a').forEach((a) => {
+    const raw = (a.getAttribute('href') || '').trim().toLowerCase();
+    if (raw.startsWith('about:blank')) {
+      a.setAttribute('href', '/');
+      a.removeAttribute('target');
+      a.removeAttribute('rel');
+    }
+  });
+
   if (!inner.textContent.trim()) {
     const brand = document.createElement('span');
     brand.textContent = 'Dealership Parts Allocation & RMA Portal';

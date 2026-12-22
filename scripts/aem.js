@@ -26,11 +26,11 @@ export function getMetadata(name, doc = document) {
  * .aem.page, and .aem.live without hardcoding domains.
  */
 export function normalizeInternalLinks(root = document) {
-  root.querySelectorAll('a[href]').forEach((a) => {
+  root.querySelectorAll('a').forEach((a) => {
     const raw = (a.getAttribute('href') || '').trim();
     const label = a.textContent.trim().toLowerCase();
 
-    if (raw.toLowerCase().startsWith('about:blank')) {
+    if (!raw || raw === '#' || raw.toLowerCase().startsWith('about:blank')) {
       let target = '';
       if (label.includes('home')) target = '/';
       else if (label.includes('offer')) target = '/offers';

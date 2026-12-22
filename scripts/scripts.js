@@ -28,6 +28,10 @@ function createAuthGate() {
   title.className = 'auth-gate-title';
   title.textContent = 'Sign in to access the Parts Portal';
 
+  const spinner = document.createElement('div');
+  spinner.className = 'auth-gate-spinner';
+  spinner.setAttribute('aria-hidden', 'true');
+
   const message = document.createElement('p');
   message.className = 'auth-gate-message';
   message.textContent = 'Checking your session…';
@@ -49,7 +53,7 @@ function createAuthGate() {
   note.className = 'auth-gate-note';
   note.textContent = 'Use your Firebase email/password or Google account in the top bar. Backend APIs also verify your JWT token on every request.';
 
-  card.append(badge, title, message, action, note);
+  card.append(badge, title, spinner, message, action, note);
   gate.append(card);
 
   const header = document.querySelector('header');
