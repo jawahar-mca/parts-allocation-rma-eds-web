@@ -21,11 +21,28 @@ export function getMetadata(name, doc = document) {
 
 /**
  * Normalizes Google Docs bare-word links (e.g. "http://offers/", "http://rma/")
- * into same-origin relative paths ("/offers", "/rma").
+ * and rewritten "about:blank" / "about:blank#blocked" links into same-origin
+ * relative paths ("/", "/offers", "/rma") so Drive docs work across localhost,
+ * .aem.page, and .aem.live without hardcoding domains.
  */
 export function normalizeInternalLinks(root = document) {
   root.querySelectorAll('a[href]').forEach((a) => {
-    const raw = a.getAttribute('href') || '';
+    const raw = (a.getAttribute('href') || '').trim();
+    const label = a.textContent.trim().toLowerCase();
+
+    if (raw.toLowerCase().startsWith('about:blank')) {
+      let target = '';
+      if (label.includes('home')) target = '/';
+      else if (label.includes('offer')) target = '/offers';
+      else if (label.includes('rma')) target = '/rma';
+      if (target) {
+        a.setAttribute('href', target);
+        a.removeAttribute('target');
+        a.removeAttribute('rel');
+      }
+      return;
+    }
+
     try {
       const url = new URL(raw, window.location.origin);
       const isBareHost =
