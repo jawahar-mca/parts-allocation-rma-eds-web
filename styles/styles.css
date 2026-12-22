@@ -458,15 +458,37 @@ main > .section .default-content-wrapper p {
 }
 
 main > .section .default-content-wrapper ul {
-  margin: 0.25rem 0 0;
+  margin: 0.35rem 0 0;
   padding: 0;
   list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.85rem;
+}
+
+main > .section .default-content-wrapper ul:not(:has(a)) li {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--primary);
+  border-radius: var(--radius-sm);
+  padding: 0.85rem 1rem;
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+
+main > .section .default-content-wrapper ul:not(:has(a)) li strong {
+  color: var(--text);
+}
+
+main > .section .default-content-wrapper ul:has(a) {
   display: flex;
   flex-wrap: wrap;
   gap: 0.65rem;
 }
 
-main > .section .default-content-wrapper ul li a {
+main > .section .default-content-wrapper ul li a,
+main > .section .default-content-wrapper p > a:only-child {
   display: inline-flex;
   align-items: center;
   padding: 0.45rem 0.95rem;
@@ -480,7 +502,8 @@ main > .section .default-content-wrapper ul li a {
   transition: background 0.15s ease, transform 0.1s ease;
 }
 
-main > .section .default-content-wrapper ul li a:hover {
+main > .section .default-content-wrapper ul li a:hover,
+main > .section .default-content-wrapper p > a:only-child:hover {
   background: #dbeafe;
   transform: translateY(-1px);
   text-decoration: none;
