@@ -1,6 +1,6 @@
 /*
  * Minimal AEM Edge Delivery Services runtime helpers.
- * Compatible with standard EDS blocks, Drive-authored docs, and local previews.
+ * Preserves exact Drive document ordering for default content and blocks.
  */
 
 export function toClassName(name) {
@@ -54,29 +54,33 @@ export function decorateSections(main) {
     section.classList.add('section');
     section.dataset.sectionStatus = 'initialized';
 
-    const defaultContent = [];
-    const blocks = [];
+    // Preserve exact document order by grouping consecutive default content
+    // nodes into .default-content-wrapper while wrapping each block in place.
+    const children = [...section.children];
+    let wrapper = null;
 
-    [...section.children].forEach((child) => {
-      if (child.tagName === 'DIV' && child.className) {
-        blocks.push(child);
+    children.forEach((child) => {
+      const isBlock = child.tagName === 'DIV' && child.classList.length > 0;
+      if (isBlock) {
+        wrapper = null;
+        const blockWrapper = document.createElement('div');
+        section.insertBefore(blockWrapper, child);
+        blockWrapper.append(child);
       } else {
-        defaultContent.push(child);
+        if (!wrapper) {
+          wrapper = document.createElement('div');
+          wrapper.className = 'default-content-wrapper';
+          section.insertBefore(wrapper, child);
+        }
+        wrapper.append(child);
       }
     });
-
-    if (defaultContent.length) {
-      const wrapper = document.createElement('div');
-      wrapper.className = 'default-content-wrapper';
-      defaultContent.forEach((el) => wrapper.append(el));
-      section.prepend(wrapper);
-    }
   });
 }
 
 export function decorateBlock(block) {
   const shortBlockName = block.classList[0];
-  if (!shortBlockName) return;
+  if (!shortBlockName || block.classList.contains('block')) return;
 
   block.classList.add('block');
   block.dataset.blockName = shortBlockName;
@@ -88,18 +92,21 @@ export function decorateBlock(block) {
     block.dataset.apiBase = apiBase;
   }
 
-  const wrapper = document.createElement('div');
-  wrapper.className = `${shortBlockName}-wrapper`;
-  block.parentNode.insertBefore(wrapper, block);
-  wrapper.append(block);
+  let wrapper = block.parentElement;
+  if (!wrapper || wrapper.classList.contains('section') || wrapper.tagName === 'HEADER' || wrapper.tagName === 'FOOTER') {
+    wrapper = document.createElement('div');
+    block.parentNode.insertBefore(wrapper, block);
+    wrapper.append(block);
+  }
+  wrapper.classList.add(`${shortBlockName}-wrapper`);
 
   const section = block.closest('.section');
   if (section) section.classList.add(`${shortBlockName}-container`);
 }
 
 export function decorateBlocks(main) {
-  main.querySelectorAll('div.section > div > div').forEach((el) => {
-    if (el.classList.length && !el.classList.contains('default-content-wrapper')) {
+  main.querySelectorAll('div.section > div > div[class]').forEach((el) => {
+    if (!el.classList.contains('default-content-wrapper')) {
       decorateBlock(el);
     }
   });
