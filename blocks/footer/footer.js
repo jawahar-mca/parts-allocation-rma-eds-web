@@ -21,8 +21,10 @@ export default async function decorate(block) {
   normalizeInternalLinks(inner);
   inner.querySelectorAll('a').forEach((a) => {
     const raw = (a.getAttribute('href') || '').trim().toLowerCase();
-    if (raw.startsWith('about:blank')) {
-      a.setAttribute('href', '/');
+    if (raw.includes('about:blank')) {
+      const label = a.textContent.trim().toLowerCase();
+      const target = label.includes('offer') ? '/offers' : label.includes('rma') ? '/rma' : '/';
+      a.setAttribute('href', target);
       a.removeAttribute('target');
       a.removeAttribute('rel');
     }

@@ -30,7 +30,7 @@ export function normalizeInternalLinks(root = document) {
     const raw = (a.getAttribute('href') || '').trim();
     const label = a.textContent.trim().toLowerCase();
 
-    if (!raw || raw === '#' || raw.toLowerCase().startsWith('about:blank')) {
+    if (!raw || raw === '#' || raw.toLowerCase().includes('about:blank')) {
       let target = '';
       if (label.includes('home')) target = '/';
       else if (label.includes('offer')) target = '/offers';
