@@ -69,9 +69,11 @@ function d({ apiBase: e }) {
 	a.useEffect(() => {
 		let e = async () => {
 			x(await r()), await j();
+		}, t = () => {
+			j();
 		};
-		return e(), window.addEventListener("auth:changed", e), window.addEventListener("requisition:created", () => j()), () => {
-			window.removeEventListener("auth:changed", e), window.removeEventListener("requisition:created", () => j());
+		return e(), window.addEventListener("auth:changed", e), window.addEventListener("requisition:created", t), () => {
+			window.removeEventListener("auth:changed", e), window.removeEventListener("requisition:created", t);
 		};
 	}, [j]);
 	let M = b.includes("APPROVER") || b.includes("ADMIN");
@@ -103,20 +105,8 @@ function d({ apiBase: e }) {
 			T(null);
 		}
 	}
-	let P = {
-		display: "grid",
-		gap: "0.25rem"
-	}, F = {
-		fontSize: "0.8rem",
-		fontWeight: 600,
-		color: "#334155"
-	};
 	return /* @__PURE__ */ s.jsxs("div", {
 		className: "rma-workflow-island",
-		style: {
-			display: "grid",
-			gap: "1.25rem"
-		},
 		children: [
 			!M && /* @__PURE__ */ s.jsxs("p", {
 				role: "status",
@@ -153,22 +143,12 @@ function d({ apiBase: e }) {
 						}
 					}
 				},
-				style: {
-					display: "grid",
-					gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-					gap: "0.75rem",
-					alignItems: "end",
-					padding: "1rem",
-					background: "#ffffff",
-					border: "1px solid #e2e8f0",
-					borderRadius: 10
-				},
+				className: "rma-create-form",
 				children: [
 					/* @__PURE__ */ s.jsxs("div", {
-						style: P,
+						className: "rma-field",
 						children: [/* @__PURE__ */ s.jsx("label", {
 							htmlFor: "rma-order-item",
-							style: F,
 							children: "Requisition Item"
 						}), /* @__PURE__ */ s.jsxs("select", {
 							id: "rma-order-item",
@@ -194,10 +174,9 @@ function d({ apiBase: e }) {
 						})]
 					}),
 					/* @__PURE__ */ s.jsxs("div", {
-						style: P,
+						className: "rma-field",
 						children: [/* @__PURE__ */ s.jsx("label", {
 							htmlFor: "rma-reason",
-							style: F,
 							children: "Reason Code"
 						}), /* @__PURE__ */ s.jsx("select", {
 							id: "rma-reason",
@@ -211,10 +190,9 @@ function d({ apiBase: e }) {
 						})]
 					}),
 					/* @__PURE__ */ s.jsxs("div", {
-						style: P,
+						className: "rma-field",
 						children: [/* @__PURE__ */ s.jsx("label", {
 							htmlFor: "rma-create-note",
-							style: F,
 							children: "Note (optional)"
 						}), /* @__PURE__ */ s.jsx("input", {
 							id: "rma-create-note",
@@ -226,25 +204,16 @@ function d({ apiBase: e }) {
 					}),
 					/* @__PURE__ */ s.jsx("button", {
 						type: "submit",
+						className: "rma-submit-btn",
 						disabled: w === "create" || o.length === 0,
 						children: w === "create" ? "Creating…" : "Create RMA"
 					})
 				]
 			}),
 			/* @__PURE__ */ s.jsxs("div", {
-				style: {
-					display: "flex",
-					flexWrap: "wrap",
-					gap: "0.5rem",
-					alignItems: "center",
-					justifyContent: "space-between"
-				},
+				className: "rma-toolbar",
 				children: [/* @__PURE__ */ s.jsx("div", {
-					style: {
-						display: "flex",
-						flexWrap: "wrap",
-						gap: "0.4rem"
-					},
+					className: "rma-filter-group",
 					children: [
 						"",
 						"REQUESTED",
@@ -254,36 +223,24 @@ function d({ apiBase: e }) {
 						"REJECTED"
 					].map((e) => /* @__PURE__ */ s.jsx("button", {
 						type: "button",
+						className: `rma-filter-btn${f === e ? " is-active" : ""}`,
 						onClick: () => {
 							p(e), j(e);
-						},
-						style: {
-							background: f === e ? "#003478" : "#eff6ff",
-							color: f === e ? "#ffffff" : "#003478",
-							border: "1px solid #bfdbfe",
-							padding: "0.32rem 0.7rem",
-							fontSize: "0.78rem"
 						},
 						children: e || "All"
 					}, e || "ALL"))
 				}), /* @__PURE__ */ s.jsx("button", {
 					type: "button",
+					className: "rma-refresh-btn",
 					onClick: () => j(f),
 					disabled: S,
-					style: {
-						background: "#ffffff",
-						color: "#003478",
-						border: "1px solid #cbd5e1",
-						padding: "0.32rem 0.75rem",
-						fontSize: "0.78rem"
-					},
 					children: S ? "Refreshing…" : "Refresh"
 				})]
 			}),
 			E && /* @__PURE__ */ s.jsx("p", {
 				role: O ? "alert" : "status",
 				"aria-live": "polite",
-				style: { margin: 0 },
+				className: "rma-message",
 				children: E
 			}),
 			/* @__PURE__ */ s.jsx("div", {
@@ -314,10 +271,7 @@ function d({ apiBase: e }) {
 									children: e.rmaNumber
 								}) }),
 								/* @__PURE__ */ s.jsxs("td", { children: [/* @__PURE__ */ s.jsx("strong", { children: e.sku }), /* @__PURE__ */ s.jsxs("div", {
-									style: {
-										fontSize: "0.78rem",
-										color: "#64748b"
-									},
+									className: "rma-part-sub",
 									children: [
 										e.partName,
 										" (×",
@@ -336,26 +290,15 @@ function d({ apiBase: e }) {
 								}) }),
 								/* @__PURE__ */ s.jsx("td", { children: e.version }),
 								/* @__PURE__ */ s.jsx("td", { children: t.length === 0 ? /* @__PURE__ */ s.jsx("span", {
-									style: {
-										fontSize: "0.78rem",
-										color: "#64748b"
-									},
+									className: "rma-completed",
 									children: "Completed"
 								}) : /* @__PURE__ */ s.jsx("div", {
-									style: {
-										display: "flex",
-										gap: "0.4rem",
-										flexWrap: "wrap"
-									},
+									className: "rma-action-group",
 									children: t.map((t) => /* @__PURE__ */ s.jsx("button", {
 										type: "button",
+										className: `rma-action-btn${t.target === "REJECTED" ? " is-danger" : ""}`,
 										disabled: w === e.id,
 										onClick: () => N(e, t.target),
-										style: {
-											padding: "0.32rem 0.65rem",
-											fontSize: "0.76rem",
-											background: t.target === "REJECTED" ? "#991b1b" : "#003478"
-										},
 										children: t.label
 									}, t.target))
 								}) })
