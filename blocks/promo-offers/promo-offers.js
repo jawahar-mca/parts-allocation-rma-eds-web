@@ -1,5 +1,47 @@
 const SKU_PATTERN = /^[A-Z0-9-]{3,40}$/;
 const REQUEST_TIMEOUT_MS = 20000;
+const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes per SKU in sessionStorage
+const CACHE_PREFIX = 'portal:availability:';
+
+function readCachedStock(sku) {
+  try {
+    const raw = window.sessionStorage.getItem(`${CACHE_PREFIX}${sku}`);
+    if (!raw) return null;
+    const entry = JSON.parse(raw);
+    if (!entry || Date.now() - entry.ts > CACHE_TTL_MS) {
+      window.sessionStorage.removeItem(`${CACHE_PREFIX}${sku}`);
+      return null;
+    }
+    return entry;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedStock(sku, qty) {
+  try {
+    window.sessionStorage.setItem(
+      `${CACHE_PREFIX}${sku}`,
+      JSON.stringify({ qty, ts: Date.now() }),
+    );
+  } catch {
+    // Ignore storage quota / private mode errors
+  }
+}
+
+function clearStockCache() {
+  try {
+    Object.keys(window.sessionStorage)
+      .filter((k) => k.startsWith(CACHE_PREFIX))
+      .forEach((k) => window.sessionStorage.removeItem(k));
+  } catch {
+    // Ignore storage errors
+  }
+}
+
+function applyBadge(badge, qty) {
+  badge.textContent = qty > 0 ? `In stock: ${qty}` : 'Backordered';
+}
 
 function parseHeaderMap(row) {
   const cells = [...row.children].map((c) => c.textContent.trim().toLowerCase());
@@ -115,7 +157,7 @@ export default async function decorate(block) {
 
   let activeRun = 0;
 
-  const hydrate = async () => {
+  const hydrate = async (forceRefresh = false) => {
     const runId = ++activeRun;
     const headers = await getAuthHeaders();
     if (runId !== activeRun) return;
@@ -127,8 +169,22 @@ export default async function decorate(block) {
       return;
     }
 
+    const toFetch = [];
+    cards.forEach((item) => {
+      if (!forceRefresh) {
+        const cached = readCachedStock(item.sku);
+        if (cached && Number.isFinite(cached.qty)) {
+          applyBadge(item.badge, cached.qty);
+          return;
+        }
+      }
+      toFetch.push(item);
+    });
+
+    if (!toFetch.length) return;
+
     await Promise.allSettled(
-      cards.map(async ({ sku, badge }) => {
+      toFetch.map(async ({ sku, badge }) => {
         const controller = new AbortController();
         const timer = window.setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
         try {
@@ -149,7 +205,8 @@ export default async function decorate(block) {
           const data = await res.json();
           const qty = Number(data?.availableQty);
           if (Number.isFinite(qty)) {
-            badge.textContent = qty > 0 ? `In stock: ${qty}` : 'Backordered';
+            writeCachedStock(sku, qty);
+            applyBadge(badge, qty);
           } else {
             badge.textContent = 'Live stock unavailable';
           }
@@ -166,5 +223,13 @@ export default async function decorate(block) {
   };
 
   await hydrate();
-  window.addEventListener('auth:changed', hydrate);
+  window.addEventListener('auth:changed', () => hydrate(false));
+  window.addEventListener('rma:updated', () => {
+    clearStockCache();
+    hydrate(true);
+  });
+  window.addEventListener('requisition:created', () => {
+    clearStockCache();
+    hydrate(true);
+  });
 }
