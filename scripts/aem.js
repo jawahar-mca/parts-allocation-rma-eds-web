@@ -30,7 +30,14 @@ export function normalizeInternalLinks(root = document) {
     const raw = (a.getAttribute('href') || '').trim();
     const label = a.textContent.trim().toLowerCase();
 
-    if (!raw || raw === '#' || raw.toLowerCase().includes('about:blank')) {
+    const lower = raw.toLowerCase();
+    const isBrokenInternal =
+      !lower ||
+      lower === '#' ||
+      lower.includes('about:blank') ||
+      /^https?:\/{2,}\/?$/.test(lower);
+
+    if (isBrokenInternal) {
       let target = '';
       if (label.includes('home')) target = '/';
       else if (label.includes('offer')) target = '/offers';
@@ -150,7 +157,7 @@ export function decorateBlock(block) {
 
 export function decorateBlocks(main) {
   main.querySelectorAll('div.section > div > div[class]').forEach((el) => {
-    if (!el.classList.contains('default-content-wrapper')) {
+    if (!el.classList.contains('default-content-wrapper') && !el.classList.contains('data-table-wrapper')) {
       decorateBlock(el);
     }
   });

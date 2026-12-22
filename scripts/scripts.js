@@ -139,21 +139,33 @@ function createStyledCellContent(text, colIndex) {
   return document.createTextNode(clean);
 }
 
+const CONTENT_TABLE_HEADERS = {
+  stage: ['Stage', 'Description', 'Allowed Roles', 'Ledger & Audit Impact'],
+  'reason-code': ['Reason Code', 'Description', 'Restock Eligible', 'Approval Required'],
+};
+
 /**
  * AEM EDS turns Google Docs content tables (like RMA Status Stages and
  * Return Reason Codes) into unstyled block divs using the first header cell
- * as a class name. Convert unknown multi-column block divs into styled
- * semantic HTML tables before decorateBlocks() runs (also avoids 404 imports).
+ * as a class name (and drops the header row text). Convert unknown multi-column
+ * block divs into styled semantic HTML tables before decorateSections/decorateBlocks
+ * run, so headers stay intact and no 404 block imports occur.
  */
 function enhanceContentTables(main) {
-  main.querySelectorAll('div.section > div[class]').forEach((blockEl) => {
+  main.querySelectorAll(':scope > div > div[class]').forEach((blockEl) => {
     const firstClass = blockEl.classList[0];
     if (!firstClass || KNOWN_BLOCKS.has(firstClass)) return;
 
     const rows = [...blockEl.children].filter((r) => r.tagName === 'DIV');
-    if (rows.length < 2) return;
+    if (rows.length < 1) return;
     const firstRowCols = [...rows[0].children].filter((c) => c.tagName === 'DIV');
     if (firstRowCols.length < 2) return;
+
+    const knownHeaders = CONTENT_TABLE_HEADERS[firstClass];
+    const headerLabels = knownHeaders
+      ? knownHeaders
+      : firstRowCols.map((cell) => cell.textContent.trim());
+    const dataRows = knownHeaders ? rows : rows.slice(1);
 
     const wrapper = document.createElement('div');
     wrapper.className = 'data-table-wrapper';
@@ -163,16 +175,16 @@ function enhanceContentTables(main) {
 
     const thead = document.createElement('thead');
     const headTr = document.createElement('tr');
-    firstRowCols.forEach((cell) => {
+    headerLabels.forEach((label) => {
       const th = document.createElement('th');
-      th.textContent = cell.textContent.trim();
+      th.textContent = label;
       headTr.append(th);
     });
     thead.append(headTr);
     table.append(thead);
 
     const tbody = document.createElement('tbody');
-    rows.slice(1).forEach((row) => {
+    dataRows.forEach((row) => {
       const tr = document.createElement('tr');
       const cols = [...row.children].filter((c) => c.tagName === 'DIV');
       cols.forEach((cell, colIndex) => {
@@ -227,7 +239,13 @@ async function loadPage() {
     const raw = (a.getAttribute('href') || '').trim().toLowerCase();
     const resolved = (a.href || '').toLowerCase();
 
-    if (!raw || raw === '#' || raw.includes('about:blank') || resolved.startsWith('about:blank')) {
+    if (
+      !raw ||
+      raw === '#' ||
+      raw.includes('about:blank') ||
+      resolved.startsWith('about:blank') ||
+      /^https?:\/{2,}\/?$/.test(raw)
+    ) {
       const label = (a.textContent || '').trim().toLowerCase();
       if (label.includes('home')) {
         e.preventDefault();
