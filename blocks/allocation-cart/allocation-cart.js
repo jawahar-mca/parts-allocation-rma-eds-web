@@ -74,6 +74,7 @@ export default function decorate(block) {
         throw new Error(`HTTP ${res.status}`);
       } else {
         items.clear();
+        window.dispatchEvent(new CustomEvent('requisition:created'));
         statusTone = 'info';
         statusMessage = `Requisition submitted (key: ${idempotencyKey.slice(0, 8)}…).`;
       }
