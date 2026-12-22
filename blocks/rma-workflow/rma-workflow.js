@@ -1,7 +1,8 @@
 export default function decorate(block) {
     const mount = document.createElement('div');
     mount.id = 'rma-workflow-root';
-    mount.dataset.apiBase = block.dataset.apiBase || 'https://REPLACE_WITH_APIGEE_URL/api/v1';
+    const metaApiBase = document.querySelector('meta[name="api-base"]')?.content;
+    mount.dataset.apiBase = block.dataset.apiBase || metaApiBase || 'http://localhost:8081/api/v1';
     block.replaceChildren(mount);
 
     import('../../scripts/islands/rma-workflow-island.js')
